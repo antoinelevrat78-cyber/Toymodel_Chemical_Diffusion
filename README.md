@@ -1,7 +1,6 @@
-# Title
-## SubTitle
-
-### SubSubTitle
+# PINN Model to Simulate diffusion  
+## 1
+## 2
 
 **Boldfont** [hyperlink](link)
 
