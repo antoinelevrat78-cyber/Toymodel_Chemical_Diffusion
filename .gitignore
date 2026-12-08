@@ -1,2 +1,5 @@
-#*.py to remove py files from the repository
+#to remove py files from the repository
+*.pyc
+
+*.png
 
