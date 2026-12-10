@@ -1,33 +1,28 @@
-# PINN Model to Simulate diffusion  
+# PINN inversion for diffusion-advection
 
 ## Goal
-This Code is a simplified model to simulate, on a neural network the diffusion-advection equation, on a 2 dimentionnal plane. 
+Estimate the two diffusion coefficients and the uniform wind velocity from sparse concentration samples. The samples are generated from the analytical solution; the PINN fits those data while enforcing the diffusion-advection equation.
 
 ## Equation:
 $$\frac{\partial C}{\partial t} = \nabla \cdot (k \nabla C) - \nabla \cdot (\mathbf{u} C) + S$$
 
-## Solution 2D analytique
+For constant diffusion and velocity, the model uses:
 
 $$C(x, y, t) = \frac{q}{4\pi t \sqrt{K_x K_y}} \exp\!\left( -\frac{(x - x_c - u_x t)^2}{4 K_x t} - \frac{(y - y_c - u_y t)^2}{4 K_y t} \right), \quad t > 0$$
 
-#### Hypothèses
-* Domaine infini ($\mathbb{R}^2$).
-* Coefficients de diffusion $K_x, K_y > 0$ homogènes (espace) et constants (temps).
-* Champ de vent uniforme $\mathbf{u} = (u_x, u_y)$ constant (espace et temps).
-* Source instantanée de masse $q$ injectée en $(x_c, y_c)$ à $t = 0$ ($C(x,y,0^+) = q\,\delta(x-x_c)\delta(y-y_c)$.
-* conservation de la masse $q$.
+The source location and strength are assumed known. The PINN estimates $K_x$, $K_y$, $u_x$, and $u_y$.
 
-## Run the analytical solution
+## Run the inversion
 
-Install the dependencies, set `u`, `K`, `q`, the time, and the domain dimensions
-in `src/main.py`, then run:
+Run from the repository root:
 
 ```bash
 python main.py
 ```
 
-The concentration plot is saved to `out/analytical_solution.png`. `K` can be a
-single isotropic diffusion value or a pair `(K_x, K_y)`.
+The script samples the analytical solution at multiple positions and times,
+trains the PINN, prints the estimated parameters, and saves a comparison plot to
+`out/pinn_inversion.png`.
 
 
 ## References:
@@ -40,8 +35,8 @@ single isotropic diffusion value or a pair `(K_x, K_y)`.
 
 ```text   
 ├── README.md
-├── config.json
 ├── out
+│   └──results.png
 └── src
     ├── analytical
     │   └── analytical.py       model to compute analytical solution 
