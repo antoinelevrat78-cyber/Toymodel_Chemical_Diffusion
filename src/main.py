@@ -43,6 +43,23 @@ def main():
         print(f"  {name}: {value:.4f}")
 
 
+    plot_time = 1.0
+    x, y = np.meshgrid(x_values, y_values)
+    sample_time = times[np.argmin(np.abs(times - plot_time))]
+    plot_samples = sample_points[np.isclose(sample_points[:, 2], sample_time)]
+    prediction_points = np.column_stack( (x.ravel(), y.ravel(), np.full(x.size, plot_time)) )
+    prediction = predict_concentration(model, prediction_points, concentration_scale)
+    reference = analytical_solution(
+        x,
+        y,
+        plot_time,
+        true_velocity,
+        true_diffusivity,
+        source_strength,
+        source,
+    )
+    output_path = plot_inversion( x, y, reference, prediction, plot_samples )
+    print(f"Comparison plot saved to {output_path}")
 
 
 if __name__ == "__main__":
