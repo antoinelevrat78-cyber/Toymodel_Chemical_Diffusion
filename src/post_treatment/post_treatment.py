@@ -4,20 +4,28 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def plot_solution(x, y, concentration, output_path=None):
+def plot_inversion(x, y, reference, prediction, points, output_path=None):
     if output_path is None:
-        output_path = Path(__file__).resolve().parents[2] / "out" / "analytical_solution.png"
+        output_path = Path(__file__).resolve().parents[2] / "out" / "pinn_inversion.png"
     else:
         output_path = Path(output_path)
-
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    figure, axis = plt.subplots(figsize=(8, 6))
-    contour = axis.contourf(x, y, concentration, levels=50, cmap="viridis")
-    figure.colorbar(contour, ax=axis, label="Concentration")
-    axis.set_xlabel("x")
-    axis.set_ylabel("y")
-    axis.set_title("Analytical diffusion-advection solution")
+    reference = reference.reshape(x.shape)
+    prediction = prediction.reshape(x.shape)
+    error = np.abs(prediction - reference)
+    figure, axes = plt.subplots(1, 3, figsize=(15, 4))
+
+    for axis, values, title in zip(
+        axes,
+        (reference, prediction, error),
+        ("Analytical concentration", "PINN concentration", "Absolute error"),
+    ):
+        contour = axis.contourf(x, y, values, levels=40, cmap="viridis")
+        axis.scatter(points[:, 0], points[:, 1], s=8, c="red", alpha=0.5)
+        axis.set(xlabel="x", ylabel="y", title=title)
+        figure.colorbar(contour, ax=axis)
+
     figure.tight_layout()
     figure.savefig(output_path, dpi=150)
     plt.close(figure)

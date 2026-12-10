@@ -127,3 +127,9 @@ def train_pinn(
     return model, parameters, concentration_scale
 
 
+def predict_concentration(model, points, concentration_scale):
+    device = next(model.parameters()).device
+    points = torch.as_tensor(points, dtype=torch.float32, device=device)
+    model.eval()
+    with torch.no_grad():
+        return (model(points).cpu().numpy().reshape(-1) * concentration_scale)
